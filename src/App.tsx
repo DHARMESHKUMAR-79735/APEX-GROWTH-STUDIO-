@@ -12,7 +12,7 @@ import { Footer } from './components/Footer';
 import { AuthModal } from './components/AuthModal';
 import { WhatsAppButton } from './components/WhatsAppButton';
 
-const USER_STORAGE_KEY = 'apex_growth_studio_user';
+const USER_STORAGE_KEY = 'kolvex_studio_user';
 const DEFAULT_PACK = 'Signature — ₹5,000';
 
 function loadStoredUser(): AgencyUser | null {

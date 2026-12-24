@@ -1,5 +1,5 @@
 import { Clock, ShieldCheck, SlidersHorizontal } from 'lucide-react';
-import { WHY_PILLARS, type WhyPillar } from '../data/agencyData';
+import { AGENCY_NAME, WHY_PILLARS, type WhyPillar } from '../data/agencyData';
 
 function renderWhyIcon(iconKey: WhyPillar['iconKey']) {
   const iconClass = 'w-5 h-5 text-[#FFFFFF]';
@@ -19,7 +19,7 @@ export function WhyStudioSection() {
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
         <div className="max-w-xl mb-12">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#525252]">
-            Why Apex Growth Studio
+            Why {AGENCY_NAME}
           </p>
           <h2 className="mt-3 font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#000000] leading-[1.1] text-balance">
             Speed, Craft, and Zero Upfront Risk

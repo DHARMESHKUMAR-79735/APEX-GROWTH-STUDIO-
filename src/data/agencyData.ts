@@ -1,4 +1,4 @@
-export const AGENCY_NAME = 'Apex Growth Studio';
+export const AGENCY_NAME = 'Kolvex Studio';
 export const CONTACT_PHONE_DISPLAY = '+91 7973520937';
 export const WHATSAPP_NUMBER = '917973520937';
 export const WHATSAPP_BASE_URL = `https://wa.me/${WHATSAPP_NUMBER}`;
@@ -89,7 +89,7 @@ export const CLIENT_REVIEWS: ClientReview[] = [
     business: 'Kapoor Boutique',
     rating: 5,
     quote:
-      'Apex Growth Studio ka kaam bahut neat aur minimal hai. Koi faltu delay nahi, seedha point-to-point kaam aur 2 ghante se pehle WhatsApp par support mil jaata hai. Ab clients ko website link bhejne mein bahut confidence aata hai.',
+      'Kolvex Studio ka kaam bahut neat aur minimal hai. Koi faltu delay nahi, seedha point-to-point kaam aur 2 ghante se pehle WhatsApp par support mil jaata hai. Ab clients ko website link bhejne mein bahut confidence aata hai.',
   },
 ];
 

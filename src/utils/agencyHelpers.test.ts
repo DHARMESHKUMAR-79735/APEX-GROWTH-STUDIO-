@@ -14,6 +14,7 @@ test('buildWhatsAppPlanUrl encodes package, price, and Pay After Delivery terms'
     const url = buildWhatsAppPlanUrl(plan.name, plan.priceLabel);
     assert.ok(url.startsWith(`${WHATSAPP_BASE_URL}?text=`));
     const decoded = decodeURIComponent(url.split('?text=')[1]);
+    assert.ok(decoded.includes('Kolvex Studio'));
     assert.ok(decoded.includes(plan.name));
     assert.ok(decoded.includes(plan.priceLabel));
     assert.ok(decoded.includes('Pay After Delivery'));
@@ -26,6 +27,7 @@ test('buildWhatsAppCustomBriefUrl formats selected features, notes, and Pay Afte
     'Need a sleek dark-slate booking flow.'
   );
   const decoded = decodeURIComponent(url.split('?text=')[1]);
+  assert.ok(decoded.includes('Kolvex Studio'));
   assert.ok(decoded.includes('Bespoke Custom Pack'));
   assert.ok(decoded.includes('₹10,000'));
   assert.ok(decoded.includes('Pay After Delivery'));

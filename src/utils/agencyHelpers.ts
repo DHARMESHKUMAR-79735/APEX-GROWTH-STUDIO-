@@ -1,4 +1,4 @@
-import { WHATSAPP_BASE_URL } from '../data/agencyData';
+import { AGENCY_NAME, WHATSAPP_BASE_URL } from '../data/agencyData';
 
 export interface AuthFormInput {
   fullName?: string;
@@ -31,7 +31,7 @@ export function buildWhatsAppUrl(message: string): string {
 
 export function buildWhatsAppPlanUrl(packageName: string, priceLabel: string): string {
   return buildWhatsAppUrl(
-    `Hi Apex Growth Studio! I'm interested in the ${packageName} package (${priceLabel} — Pay After Delivery). Please share next steps for the 3-day build.`
+    `Hi ${AGENCY_NAME}! I'm interested in the ${packageName} package (${priceLabel} — Pay After Delivery). Please share next steps for the 3-day build.`
   );
 }
 
@@ -46,7 +46,7 @@ export function buildWhatsAppCustomBriefUrl(
   const notesText = notes.trim() ? notes.trim() : 'Will share full details on chat.';
 
   return buildWhatsAppUrl(
-    `Hi Apex Growth Studio! I'd like the Bespoke Custom Pack (₹10,000 — Pay After Delivery, 3-Day Delivery).\nSelected Features: ${featureText}\nProject Notes: ${notesText}`
+    `Hi ${AGENCY_NAME}! I'd like the Bespoke Custom Pack (₹10,000 — Pay After Delivery, 3-Day Delivery).\nSelected Features: ${featureText}\nProject Notes: ${notesText}`
   );
 }
 

@@ -39,9 +39,9 @@ export function Navbar({ user, onOpenAuth, onSignOut }: NavbarProps) {
           >
             <rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="#000000" />
             <path
-              d="M7.5 16L12 7L16.5 16M9.3 13H14.7"
+              d="M8.25 7.25V16.75M15.75 7.25L8.25 12.75M10.75 10.92L15.75 16.75"
               stroke="#FFFFFF"
-              strokeWidth="1.75"
+              strokeWidth="1.9"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
