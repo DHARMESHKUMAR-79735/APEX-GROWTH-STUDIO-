@@ -1,3 +1,5 @@
+import type { SliderItem } from '../utils/sliderHelpers';
+
 export const AGENCY_NAME = 'Kolvex Studio';
 export const CONTACT_PHONE_DISPLAY = '+91 7973520937';
 export const WHATSAPP_NUMBER = '917973520937';
@@ -57,6 +59,44 @@ export interface ClientReview {
   rating: number;
   quote: string;
 }
+
+export const SHOWCASE_SLIDES: SliderItem[] = [
+  {
+    id: 'grow-business',
+    src: '/assets/aistudio/grow-your-business-concept-tablet-pc-screen-held-businessman-hands-online-top-view-69330829_fa9d0666.jpg',
+    alt: 'Businessman holding a tablet displaying Grow Your Business at a desk with a laptop, coffee, and notebook',
+    title: 'Built to Grow Your Business',
+    subtitle: 'Conversion-focused websites crafted around your brand goals.',
+  },
+  {
+    id: 'grow-company',
+    src: '/assets/aistudio/grow-your-company_28f69208.png',
+    alt: 'Illustration of a founder looking ahead through a telescope standing on rising growth arrows',
+    title: 'Strategic Digital Presence',
+    subtitle: 'Clear positioning that helps ambitious businesses scale with confidence.',
+  },
+  {
+    id: 'website-design',
+    src: '/assets/aistudio/Website-Design_87030d89.jpg',
+    alt: 'Flat-lay desk displaying responsive website layouts across laptop, desktop monitor, smartphone, and tablet',
+    title: 'Responsive Across Every Screen',
+    subtitle: 'Sharp, balanced layouts engineered for desktop, tablet, and mobile.',
+  },
+  {
+    id: 'b2b-growth',
+    src: '/assets/aistudio/Essential-B2B-Marketing-Strategies-To-Grow-Your-Business_64e719f6.png',
+    alt: 'Hand watering a growing plant shaped like an upward arrow representing sustainable business growth',
+    title: 'Sustainable Brand Growth',
+    subtitle: 'Fast, SEO-ready architecture designed to turn visitors into inquiries.',
+  },
+  {
+    id: 'mobile-ux',
+    src: '/assets/aistudio/Mobile-UX-website-design_scyther5_Getty-Images_BDC_f75ec046.png',
+    alt: 'Design team collaborating on mobile UX wireframes and interface layouts using a smartphone and laptop',
+    title: 'Mobile UX & Collaborative Craft',
+    subtitle: 'Direct communication and thoughtful polish from brief to 3-day launch.',
+  },
+];
 
 export const CLIENT_REVIEWS: ClientReview[] = [
   {

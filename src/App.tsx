@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { AgencyUser } from './utils/agencyHelpers';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
+import { ShowcaseSliderSection } from './components/ShowcaseSliderSection';
 import { PricingSection } from './components/PricingSection';
 import { CompareSection } from './components/CompareSection';
 import { CustomBuilderSection } from './components/CustomBuilderSection';
@@ -63,6 +64,7 @@ export default function App() {
 
       <main className="flex-1">
         <HeroSection />
+        <ShowcaseSliderSection />
         <PricingSection onSelectPack={handleSelectPack} />
         <CompareSection />
         <CustomBuilderSection />
