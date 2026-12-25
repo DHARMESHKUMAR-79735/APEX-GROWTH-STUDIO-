@@ -1,0 +1,212 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ─── Primitive Helpers ──────────────────────────────────────────────
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidProjectId(id) {
+      return id is string && id.size() >= 2 && id.size() <= 80 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true && request.auth.token.email is string;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email.lower() == 'dharmeshkumar009567@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // ─── Validation Blueprints ──────────────────────────────────────────
+    function isValidUser(data) {
+      return data.keys().hasAll([
+        'uid', 'name', 'email', 'provider', 'selectedPack', 'deliveryMode', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'name', 'email', 'provider', 'selectedPack', 'deliveryMode', 'createdAt', 'updatedAt'
+      ]) &&
+      data.uid is string && data.uid == request.auth.uid && isValidId(data.uid) &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+      data.provider is string && data.provider in ['google'] &&
+      data.selectedPack is string && data.selectedPack.size() >= 1 && data.selectedPack.size() <= 100 &&
+      data.deliveryMode is string && data.deliveryMode in ['normal', 'urgent'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidVerifiedProject(data, projectId) {
+      return data.keys().hasAll([
+        'projectId', 'customerName', 'customerEmail', 'businessName',
+        'packageName', 'deliveryMode', 'reviewSubmitted', 'createdBy', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'projectId', 'customerName', 'customerEmail', 'businessName',
+        'packageName', 'deliveryMode', 'reviewSubmitted', 'createdBy', 'createdAt'
+      ]) &&
+      data.projectId is string && data.projectId == projectId && isValidProjectId(data.projectId) &&
+      data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 100 &&
+      data.customerEmail is string && data.customerEmail.size() >= 3 && data.customerEmail.size() <= 200 &&
+      data.businessName is string && data.businessName.size() <= 100 &&
+      data.packageName is string && data.packageName in ['Essential', 'Signature', 'Bespoke Custom'] &&
+      data.deliveryMode is string && data.deliveryMode in ['normal', 'urgent'] &&
+      data.reviewSubmitted is bool &&
+      data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidReview(data, reviewId) {
+      return data.keys().hasAll([
+        'reviewId', 'projectId', 'authorUid', 'customerName', 'businessName',
+        'packageName', 'rating', 'feedback', 'status', 'moderatedBy', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'reviewId', 'projectId', 'authorUid', 'customerName', 'businessName',
+        'packageName', 'rating', 'feedback', 'status', 'moderatedBy', 'createdAt', 'updatedAt'
+      ]) &&
+      data.reviewId is string && data.reviewId == reviewId && isValidProjectId(data.reviewId) &&
+      data.projectId is string && data.projectId == reviewId && isValidProjectId(data.projectId) &&
+      data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128 &&
+      data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 80 &&
+      data.businessName is string && data.businessName.size() <= 80 &&
+      data.packageName is string && data.packageName in ['Essential', 'Signature', 'Bespoke Custom'] &&
+      data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+      data.feedback is string && data.feedback.size() >= 10 && data.feedback.size() <= 1200 &&
+      data.status is string && data.status in ['pending', 'approved', 'rejected'] &&
+      data.moderatedBy is string && data.moderatedBy.size() <= 128 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // ─── /users/{userId} (PII Isolated) ─────────────────────────────────
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUser(incoming()) &&
+        incoming().email == request.auth.token.email.lower() &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUser(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().provider == existing().provider &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'selectedPack', 'deliveryMode', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // ─── /admins/{adminUid} (Read-only RBAC Lookup) ─────────────────────
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow list: if isAdmin();
+      allow write: if false;
+    }
+
+    // ─── /verifiedProjects/{projectId} (Genuine Customer Gate) ──────────
+    match /verifiedProjects/{projectId} {
+      allow get: if isValidProjectId(projectId) && (
+        isAdmin() ||
+        (isVerifiedUser() && existing().customerEmail == request.auth.token.email.lower())
+      );
+      allow list: if isAdmin() ||
+        (isVerifiedUser() && resource.data.customerEmail == request.auth.token.email.lower());
+      allow create: if isAdmin() &&
+        isValidProjectId(projectId) &&
+        isValidVerifiedProject(incoming(), projectId) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().reviewSubmitted == false &&
+        incoming().createdAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidProjectId(projectId) &&
+        isValidVerifiedProject(incoming(), projectId) &&
+        incoming().projectId == existing().projectId &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt && (
+          (isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'customerName', 'customerEmail', 'businessName', 'packageName', 'deliveryMode', 'reviewSubmitted'
+            ])
+          ) ||
+          (existing().customerEmail == request.auth.token.email.lower() &&
+            existing().reviewSubmitted == false &&
+            incoming().reviewSubmitted == true &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['reviewSubmitted']) &&
+            existsAfter(/databases/$(database)/documents/reviews/$(projectId))
+          )
+        );
+      allow delete: if isAdmin() && isValidProjectId(projectId);
+    }
+
+    // ─── /reviews/{reviewId} (1:1 with projectId, Zero PII) ────────────
+    match /reviews/{reviewId} {
+      allow get: if isValidProjectId(reviewId) && (
+        existing().status == 'approved' ||
+        isAdmin() ||
+        (isSignedIn() && existing().authorUid == request.auth.uid)
+      );
+      allow list: if resource.data.status == 'approved' ||
+        isAdmin() ||
+        (isSignedIn() && resource.data.authorUid == request.auth.uid);
+      allow create: if isVerifiedUser() &&
+        isValidProjectId(reviewId) &&
+        isValidReview(incoming(), reviewId) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().moderatedBy == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/verifiedProjects/$(reviewId)) &&
+        get(/databases/$(database)/documents/verifiedProjects/$(reviewId)).data.customerEmail == request.auth.token.email.lower() &&
+        get(/databases/$(database)/documents/verifiedProjects/$(reviewId)).data.reviewSubmitted == false &&
+        getAfter(/databases/$(database)/documents/verifiedProjects/$(reviewId)).data.reviewSubmitted == true;
+      allow update: if isAdmin() &&
+        isValidProjectId(reviewId) &&
+        isValidReview(incoming(), reviewId) &&
+        incoming().reviewId == existing().reviewId &&
+        incoming().projectId == existing().projectId &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().customerName == existing().customerName &&
+        incoming().businessName == existing().businessName &&
+        incoming().packageName == existing().packageName &&
+        incoming().rating == existing().rating &&
+        incoming().feedback == existing().feedback &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().moderatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'moderatedBy', 'updatedAt']);
+      allow delete: if isAdmin() && isValidProjectId(reviewId);
+    }
+  }
+}

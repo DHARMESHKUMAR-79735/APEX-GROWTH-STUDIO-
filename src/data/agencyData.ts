@@ -1,20 +1,26 @@
 import type { SliderItem } from '../utils/sliderHelpers';
 
 export const AGENCY_NAME = 'Kolvex Studio';
+export const ADMIN_EMAIL = 'dharmeshkumar009567@gmail.com';
 export const CONTACT_PHONE_DISPLAY = '+91 7973520937';
 export const WHATSAPP_NUMBER = '917973520937';
 export const WHATSAPP_BASE_URL = `https://wa.me/${WHATSAPP_NUMBER}`;
+export const URGENT_DELIVERY_BASE_CHARGE = 250;
+export const URGENT_DELIVERY_BASE_LABEL = '₹250';
+
+export type DeliveryMode = 'normal' | 'urgent';
+export type PackageName = 'Essential' | 'Signature' | 'Bespoke Custom';
 
 export interface TrustPillar {
   id: string;
   label: string;
   detail: string;
-  iconKey: 'shield-check' | 'clock' | 'message' | 'smartphone';
+  iconKey: 'shield-check' | 'clock' | 'message' | 'key-round';
 }
 
 export interface PricingPackage {
   id: string;
-  name: string;
+  name: PackageName;
   price: number;
   priceLabel: string;
   bestFor: string;
@@ -43,21 +49,13 @@ export interface WhyPillar {
   id: string;
   title: string;
   description: string;
-  iconKey: 'shield' | 'clock' | 'sliders';
+  iconKey: 'shield' | 'clock' | 'key';
 }
 
 export interface FaqItem {
   id: string;
   question: string;
   answer: string;
-}
-
-export interface ClientReview {
-  id: string;
-  name: string;
-  business: string;
-  rating: number;
-  quote: string;
 }
 
 export const SHOWCASE_SLIDES: SliderItem[] = [
@@ -94,42 +92,7 @@ export const SHOWCASE_SLIDES: SliderItem[] = [
     src: '/assets/aistudio/Mobile-UX-website-design_scyther5_Getty-Images_BDC_f75ec046.png',
     alt: 'Design team collaborating on mobile UX wireframes and interface layouts using a smartphone and laptop',
     title: 'Mobile UX & Collaborative Craft',
-    subtitle: 'Direct communication and thoughtful polish from brief to 3-day launch.',
-  },
-];
-
-export const CLIENT_REVIEWS: ClientReview[] = [
-  {
-    id: 'rahul-verma',
-    name: 'Rahul Verma',
-    business: 'Verma Motors',
-    rating: 5,
-    quote:
-      'Sabse badi baat thi ki inhone advance nahi maanga. Maine ₹5,000 wala Signature pack liya, premium colour theme aur smooth design 3 din ke andar mil gaya. WhatsApp par har sawal ka reply 1–2 ghante mein aa raha tha.',
-  },
-  {
-    id: 'priya-sharma',
-    name: 'Priya Sharma',
-    business: 'Glow Studio',
-    rating: 5,
-    quote:
-      'Mujhe apne salon ke liye ek clean aur fast website chahiye thi. ₹3,000 pack mein itna professional look aur direct WhatsApp booking button milega, maine socha nahi tha. Delivery ke baad hi payment kiya—bilkul tension-free experience.',
-  },
-  {
-    id: 'amanpreet-singh',
-    name: 'Amanpreet Singh',
-    business: 'Singh Builders',
-    rating: 5,
-    quote:
-      'Humne ₹10,000 wala Bespoke Custom pack choose kiya tha kyunki humein custom inquiry form aur project calculator chahiye tha. Jaisa bataya tha bilkul waisa hi banakar diya, aur 3 din mein ready kar diya. Highly recommended!',
-  },
-  {
-    id: 'neha-kapoor',
-    name: 'Neha Kapoor',
-    business: 'Kapoor Boutique',
-    rating: 5,
-    quote:
-      'Kolvex Studio ka kaam bahut neat aur minimal hai. Koi faltu delay nahi, seedha point-to-point kaam aur 2 ghante se pehle WhatsApp par support mil jaata hai. Ab clients ko website link bhejne mein bahut confidence aata hai.',
+    subtitle: 'Direct communication and thoughtful polish from brief to confirmed launch.',
   },
 ];
 
@@ -137,26 +100,26 @@ export const TRUST_PILLARS: TrustPillar[] = [
   {
     id: 'pay-after',
     label: 'Pay After Delivery',
-    detail: 'Zero advance required',
+    detail: 'No advance payment required',
     iconKey: 'shield-check',
   },
   {
     id: 'delivery',
-    label: '3-Day Delivery',
-    detail: 'Guaranteed launch window',
+    label: '3-Day Normal Delivery',
+    detail: 'Urgent priority starts at ₹250',
     iconKey: 'clock',
   },
   {
     id: 'sla',
     label: '2-Hour WhatsApp SLA',
-    detail: 'Under 2 hrs reply time',
+    detail: 'Direct response on WhatsApp',
     iconKey: 'message',
   },
   {
-    id: 'mobile',
-    label: '100% Mobile Optimized',
-    detail: 'Sharp on every viewport',
-    iconKey: 'smartphone',
+    id: 'ownership',
+    label: 'Full Ownership Transfer',
+    detail: 'Site, code & domain after payment',
+    iconKey: 'key-round',
   },
 ];
 
@@ -168,15 +131,16 @@ export const PRICING_PACKAGES: PricingPackage[] = [
     priceLabel: '₹3,000',
     bestFor: 'Best for quick online presence & local businesses',
     buttonLabel: 'Select Essential',
-    deliveryLabel: 'Delivered within 3 days',
+    deliveryLabel: 'Normal: 3 days',
     features: [
       'Clean single-page responsive website',
       'Mobile & tablet optimized',
       'Direct WhatsApp & Call integration',
       'Basic contact/inquiry form',
-      'Delivered within 3 days',
+      'Normal delivery: 3 days (urgent option available)',
       '1 revision round',
-      'Payment after delivery',
+      'No advance — full payment on delivery',
+      'Website, source code & access transferred after payment',
     ],
   },
   {
@@ -187,17 +151,17 @@ export const PRICING_PACKAGES: PricingPackage[] = [
     bestFor: 'Best for growing brands that want a refined look',
     badge: 'MOST POPULAR',
     buttonLabel: 'Select Signature',
-    deliveryLabel: 'Delivered within 3 days',
+    deliveryLabel: 'Normal: 3 days',
     isPopular: true,
     features: [
       'Up to 5 structured pages/sections',
-      'Premium curated colour themes & typography',
+      'Premium curated Deep Plum & Pearl aesthetics',
       'High-converting modern UI features & smooth animations',
       'SEO-ready clean structure',
       'WhatsApp + Social + Lead Form integration',
-      'Delivered within 3 days',
+      'Normal delivery: 3 days (urgent option available)',
       '3 revision rounds',
-      'Payment after delivery',
+      'Full payment on delivery + ownership transfer',
     ],
   },
   {
@@ -207,16 +171,16 @@ export const PRICING_PACKAGES: PricingPackage[] = [
     priceLabel: '₹10,000',
     bestFor: 'Best for full custom requirements & advanced features',
     buttonLabel: 'Select Custom Pack',
-    deliveryLabel: 'Delivered within 3 days',
+    deliveryLabel: 'Normal: 3 days',
     features: [
       '100% custom design built exactly to client specifications',
       'Add custom features as requested (booking, login/Sign-In UI, calculators, custom forms, dashboards, etc.)',
-      'Luxury colour system & micro-interactions',
+      'Bespoke brand colour system & micro-interactions',
       'Performance & speed optimization',
       'Priority 2-hour WhatsApp support & consultation',
-      'Delivered within 3 days',
+      'Normal delivery: 3 days (urgent option available)',
       'Unlimited minor revisions',
-      'Payment after delivery',
+      'Full payment on delivery + source code & domain transfer',
     ],
   },
 ];
@@ -231,9 +195,9 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
   },
   {
     id: 'colours',
-    feature: 'Colour System',
+    feature: 'Design System',
     essential: 'Clean brand-matched palette',
-    signature: 'Premium curated luxury themes',
+    signature: 'Curated editorial theme',
     custom: 'Bespoke colour system & tokens',
   },
   {
@@ -251,25 +215,25 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
     custom: 'Unlimited minor revisions',
   },
   {
-    id: 'whatsapp',
-    feature: 'WhatsApp Priority',
-    essential: 'Under 2 hours SLA',
-    signature: 'Under 2 hours SLA',
-    custom: 'Priority consultation (< 2 hrs)',
-  },
-  {
-    id: 'payment',
-    feature: 'Payment Terms',
-    essential: 'Pay After Delivery',
-    signature: 'Pay After Delivery',
-    custom: 'Pay After Delivery',
-  },
-  {
     id: 'delivery',
-    feature: 'Delivery Time',
+    feature: 'Normal Delivery',
     essential: '3 Days',
     signature: '3 Days',
     custom: '3 Days',
+  },
+  {
+    id: 'urgent',
+    feature: 'Urgent Priority Option',
+    essential: 'Starts at ₹250 extra*',
+    signature: 'Starts at ₹250 extra*',
+    custom: 'Starts at ₹250 extra*',
+  },
+  {
+    id: 'payment',
+    feature: 'Payment & Handover',
+    essential: 'Pay on delivery + full transfer',
+    signature: 'Pay on delivery + full transfer',
+    custom: 'Pay on delivery + full transfer',
   },
 ];
 
@@ -309,24 +273,24 @@ export const CUSTOM_ADDONS: CustomAddon[] = [
 export const WHY_PILLARS: WhyPillar[] = [
   {
     id: 'pay-after',
-    title: 'Pay After Delivery',
+    title: 'Zero Advance · Pay on Delivery',
     description:
-      'Zero upfront risk—review your completed site first, then pay.',
+      'Review your completed website before paying a single rupee. Full payment is collected only on delivery.',
     iconKey: 'shield',
   },
   {
     id: 'turnaround',
-    title: '3-Day Turnaround & 2-Hour SLA',
+    title: '3-Day Normal or Priority Urgent',
     description:
-      'Fast execution and guaranteed WhatsApp replies under 2 hours on +91 7973520937.',
+      'Normal websites are delivered in 3 days. Need priority scheduling? Urgent Delivery starts at ₹250 extra once timeline is confirmed.',
     iconKey: 'clock',
   },
   {
-    id: 'built-your-way',
-    title: 'Built Your Way',
+    id: 'ownership',
+    title: 'Complete Ownership Transfer',
     description:
-      'From curated colour palettes in ₹5,000 to full custom features in ₹10,000, every detail matches your vision.',
-    iconKey: 'sliders',
+      'After full payment, we transfer your website, source code, domain, and agreed ownership/access cleanly to you.',
+    iconKey: 'key',
   },
 ];
 
@@ -334,26 +298,30 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'faq-pay',
     question: 'When do I need to pay?',
-    answer: 'After your website is delivered and approved.',
+    answer:
+      'No advance payment is required. Full payment is made only on delivery after you review your website.',
+  },
+  {
+    id: 'faq-ownership',
+    question: 'Do I receive full ownership and source code?',
+    answer:
+      'Yes. Once full payment is completed, we transfer the website, source code, domain, and all agreed ownership/access to you.',
   },
   {
     id: 'faq-speed',
-    question: 'How fast will I receive my website?',
-    answer: 'Delivered within 3 days of confirming requirements.',
+    question: 'How does Normal vs Urgent Website Delivery work?',
+    answer:
+      'Normal website delivery takes 3 days. Urgent Delivery is a priority service with an extra charge starting at ₹250. The final urgent charge depends on your project requirements, and the exact delivery time is confirmed before accepting the urgent order.',
+  },
+  {
+    id: 'faq-reviews',
+    question: 'Who can submit a review on Kolvex Studio?',
+    answer:
+      'Only verified customers with a completed project registered by our team can submit one review per project. All submissions are moderated and only approved reviews appear publicly.',
   },
   {
     id: 'faq-whatsapp',
     question: 'How quickly do you reply on WhatsApp?',
     answer: 'Within 2 hours on +91 7973520937.',
-  },
-  {
-    id: 'faq-custom',
-    question: 'Can I request custom features in the ₹10,000 pack?',
-    answer: 'Yes, it is 100% custom-built with the features you need.',
-  },
-  {
-    id: 'faq-colours',
-    question: 'Are premium colours included in the ₹5,000 pack?',
-    answer: 'Yes, you get curated luxury colour themes and modern features.',
   },
 ];

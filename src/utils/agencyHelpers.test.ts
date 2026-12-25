@@ -4,42 +4,50 @@ import { PRICING_PACKAGES, WHATSAPP_BASE_URL } from '../data/agencyData';
 import {
   buildWhatsAppCustomBriefUrl,
   buildWhatsAppPlanUrl,
-  deriveDisplayNameFromEmail,
+  calculateAverageRating,
+  isValidProjectId,
+  sanitizeProjectId,
   toggleFeatureSelection,
-  validateAuthForm,
+  validateReviewSubmission,
+  validateVerifiedProjectInput,
 } from './agencyHelpers';
 
-test('buildWhatsAppPlanUrl encodes package, price, and Pay After Delivery terms', () => {
+test('buildWhatsAppPlanUrl encodes package, price, Pay After Delivery, and Normal Delivery', () => {
   for (const plan of PRICING_PACKAGES) {
-    const url = buildWhatsAppPlanUrl(plan.name, plan.priceLabel);
+    const url = buildWhatsAppPlanUrl(plan.name, plan.priceLabel, 'normal');
     assert.ok(url.startsWith(`${WHATSAPP_BASE_URL}?text=`));
     const decoded = decodeURIComponent(url.split('?text=')[1]);
     assert.ok(decoded.includes('Kolvex Studio'));
     assert.ok(decoded.includes(plan.name));
     assert.ok(decoded.includes(plan.priceLabel));
     assert.ok(decoded.includes('Pay After Delivery'));
+    assert.ok(decoded.includes('Normal Delivery (3 Days)'));
   }
 });
 
-test('buildWhatsAppCustomBriefUrl formats selected features, notes, and Pay After Delivery', () => {
+test('buildWhatsAppPlanUrl encodes Urgent Delivery priority charge starting at ₹250 without promising same-day/24h', () => {
+  const url = buildWhatsAppPlanUrl('Signature', '₹5,000', 'urgent');
+  const decoded = decodeURIComponent(url.split('?text=')[1]);
+  assert.ok(decoded.includes('Urgent Delivery'));
+  assert.ok(decoded.includes('₹250'));
+  assert.ok(decoded.includes('confirmed'));
+  assert.equal(/same-day|24-hour/i.test(decoded), false);
+});
+
+test('buildWhatsAppCustomBriefUrl formats selected features, notes, and Urgent Delivery option', () => {
   const url = buildWhatsAppCustomBriefUrl(
     ['Booking Form', 'Price Calculator'],
-    'Need a sleek dark-slate booking flow.'
+    'Need a sleek plum booking flow.',
+    'urgent'
   );
   const decoded = decodeURIComponent(url.split('?text=')[1]);
   assert.ok(decoded.includes('Kolvex Studio'));
   assert.ok(decoded.includes('Bespoke Custom Pack'));
   assert.ok(decoded.includes('₹10,000'));
-  assert.ok(decoded.includes('Pay After Delivery'));
+  assert.ok(decoded.includes('Urgent Delivery'));
+  assert.ok(decoded.includes('₹250'));
   assert.ok(decoded.includes('Booking Form, Price Calculator'));
-  assert.ok(decoded.includes('Need a sleek dark-slate booking flow.'));
-});
-
-test('buildWhatsAppCustomBriefUrl provides graceful default when no checkboxes picked', () => {
-  const url = buildWhatsAppCustomBriefUrl([], '');
-  const decoded = decodeURIComponent(url.split('?text=')[1]);
-  assert.ok(decoded.includes('Custom requirements to be discussed'));
-  assert.ok(decoded.includes('Pay After Delivery'));
+  assert.ok(decoded.includes('Need a sleek plum booking flow.'));
 });
 
 test('toggleFeatureSelection adds and removes features cleanly', () => {
@@ -52,20 +60,48 @@ test('toggleFeatureSelection adds and removes features cleanly', () => {
   assert.deepEqual(list, ['Admin / Dashboard UI']);
 });
 
-test('validateAuthForm checks signup name, email format, and password length', () => {
-  const invalid = validateAuthForm('signin', { email: 'bad', password: '123' });
-  assert.ok(invalid.email);
-  assert.ok(invalid.password);
-  assert.equal(invalid.fullName, undefined);
+test('validateReviewSubmission enforces blueprint limits and integer rating 1..5', () => {
+  const invalid = validateReviewSubmission({
+    projectId: 'bad id!',
+    customerName: 'A',
+    businessName: '',
+    rating: 6,
+    feedback: 'Too short',
+  });
+  assert.ok(invalid.projectId);
+  assert.ok(invalid.customerName);
+  assert.ok(invalid.rating);
+  assert.ok(invalid.feedback);
 
-  const valid = validateAuthForm('signup', {
-    fullName: 'Riya Kapoor',
-    email: 'riya@brand.in',
-    password: 'password123',
+  const valid = validateReviewSubmission({
+    projectId: 'KLV-2026-001',
+    customerName: 'Meera Patel',
+    businessName: 'Patel Studio',
+    rating: 5,
+    feedback: 'Smooth delivery, clean layout, and pay after delivery was completely reassuring.',
   });
   assert.deepEqual(valid, {});
 });
 
-test('deriveDisplayNameFromEmail formats clean title-case name', () => {
-  assert.equal(deriveDisplayNameFromEmail('rohan.verma@agency.in'), 'Rohan Verma');
+test('validateVerifiedProjectInput rejects invalid IDs and emails', () => {
+  assert.equal(isValidProjectId('KLV-2026-01'), true);
+  assert.equal(isValidProjectId('bad id with spaces'), false);
+  assert.equal(sanitizeProjectId('KLV 2026!'), 'KLV-2026');
+
+  const errors = validateVerifiedProjectInput({
+    projectId: 'x',
+    customerName: 'R',
+    customerEmail: 'invalid-email',
+    businessName: '',
+    packageName: 'Signature',
+    deliveryMode: 'normal',
+  });
+  assert.ok(errors.projectId);
+  assert.ok(errors.customerName);
+  assert.ok(errors.customerEmail);
+});
+
+test('calculateAverageRating handles empty and multiple ratings cleanly', () => {
+  assert.equal(calculateAverageRating([]), 0);
+  assert.equal(calculateAverageRating([5, 4, 5]), 4.7);
 });

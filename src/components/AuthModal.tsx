@@ -1,58 +1,29 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { X, Eye, EyeOff, Info } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { X, ShieldCheck } from 'lucide-react';
+import { signInWithPopup } from 'firebase/auth';
 import { AGENCY_NAME } from '../data/agencyData';
-import {
-  deriveDisplayNameFromEmail,
-  validateAuthForm,
-  type AgencyUser,
-  type AuthFormErrors,
-} from '../utils/agencyHelpers';
+import { auth, googleProvider } from '../lib/firebase';
 
 interface AuthModalProps {
   isOpen: boolean;
-  defaultPackLabel: string;
   onClose: () => void;
-  onAuthenticated: (user: AgencyUser) => void;
 }
 
-function GoogleMark() {
+function BrandedGoogleMark() {
   return (
-    <svg viewBox="0 0 24 24" className="w-4 h-4 shrink-0" aria-hidden="true">
-      <path
-        fill="#4285F4"
-        d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82Z"
-      />
-      <path
-        fill="#34A853"
-        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24Z"
-      />
-      <path
-        fill="#FBBC05"
-        d="M5.27 14.29A7.18 7.18 0 0 1 4.89 12c0-.79.14-1.56.38-2.29V6.62H1.29A11.96 11.96 0 0 0 0 12c0 1.94.46 3.77 1.29 5.38l3.98-3.09Z"
-      />
-      <path
-        fill="#EA4335"
-        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96Z"
-      />
+    <svg viewBox="0 0 24 24" className="w-4 h-4 shrink-0" fill="currentColor" aria-hidden="true">
+      <path d="M21.8 12.23c0-.68-.06-1.36-.18-2.02H12v3.83h5.5a4.7 4.7 0 0 1-2.04 3.09v2.56h3.3c1.93-1.78 3.04-4.4 3.04-7.46ZM12 22c2.75 0 5.06-.9 6.75-2.46l-3.3-2.56c-.92.62-2.1.98-3.45.98-2.65 0-4.9-1.79-5.7-4.2H2.89v2.64A10 10 0 0 0 12 22ZM6.3 13.76a6 6 0 0 1 0-3.52V7.6H2.89a10 10 0 0 0 0 8.8l3.41-2.64ZM12 6.04c1.5 0 2.84.51 3.9 1.52l2.92-2.92C17.05 2.99 14.74 2 12 2A10 10 0 0 0 2.89 7.6l3.41 2.64c.8-2.41 3.05-4.2 5.7-4.2Z" />
     </svg>
   );
 }
 
-export function AuthModal({
-  isOpen,
-  defaultPackLabel,
-  onClose,
-  onAuthenticated,
-}: AuthModalProps) {
-  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [errors, setErrors] = useState<AuthFormErrors>({});
+export function AuthModal({ isOpen, onClose }: AuthModalProps) {
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
+    setErrorMessage(null);
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -72,58 +43,32 @@ export function AuthModal({
 
   if (!isOpen) return null;
 
-  const switchMode = (nextMode: 'signin' | 'signup') => {
-    setMode(nextMode);
-    setErrors({});
-  };
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const validationErrors = validateAuthForm(mode, {
-      fullName,
-      email,
-      password,
-    });
-
-    if (Object.keys(validationErrors).length > 0) {
-      setErrors(validationErrors);
-      return;
+  const handleGoogleSignIn = async () => {
+    setErrorMessage(null);
+    setSubmitting(true);
+    try {
+      await signInWithPopup(auth, googleProvider);
+      onClose();
+    } catch (error) {
+      const code =
+        typeof error === 'object' && error !== null && 'code' in error
+          ? String((error as { code?: unknown }).code)
+          : '';
+      if (code === 'auth/popup-closed-by-user') {
+        setErrorMessage('Sign-in popup was closed before completing.');
+      } else if (code === 'auth/popup-blocked') {
+        setErrorMessage('Your browser blocked the sign-in popup. Please allow popups and try again.');
+      } else {
+        setErrorMessage('Unable to complete Google sign-in right now. Please try again.');
+      }
+    } finally {
+      setSubmitting(false);
     }
-
-    const displayName =
-      mode === 'signup' ? fullName.trim() : deriveDisplayNameFromEmail(email.trim());
-
-    onAuthenticated({
-      name: displayName,
-      email: email.trim().toLowerCase(),
-      provider: 'email',
-      selectedPack: defaultPackLabel,
-      deliveryStatus: 'Day 1 — Awaiting Kickoff Brief',
-      revisionNotes: 'No revisions logged yet. Message on WhatsApp anytime.',
-    });
-
-    setFullName('');
-    setEmail('');
-    setPassword('');
-    setErrors({});
-    onClose();
-  };
-
-  const handleGoogleSignIn = () => {
-    onAuthenticated({
-      name: 'Google Client',
-      email: 'client@gmail.com',
-      provider: 'google',
-      selectedPack: defaultPackLabel,
-      deliveryStatus: 'Day 1 — Awaiting Kickoff Brief',
-      revisionNotes: 'No revisions logged yet. Message on WhatsApp anytime.',
-    });
-    onClose();
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#000000]/75 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#18141C]/80 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
@@ -133,17 +78,17 @@ export function AuthModal({
         }
       }}
     >
-      <div className="relative w-full max-w-md bg-[#FFFFFF] rounded-xl shadow-2xl border border-[#E5E5E5] overflow-hidden">
-        <div className="px-6 pt-6 pb-4 flex items-start justify-between gap-4 border-b border-[#E5E5E5]">
+      <div className="relative w-full max-w-md bg-[#F6F2F3] text-[#211D25] rounded-2xl shadow-2xl border border-[#DDD5DC] overflow-hidden">
+        <div className="px-6 pt-6 pb-4 flex items-start justify-between gap-4 border-b border-[#DDD5DC]">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#525252]">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7E6B7D]">
               {AGENCY_NAME}
             </p>
             <h2
               id="auth-modal-title"
-              className="mt-1 font-display text-2xl font-bold text-[#000000] tracking-[-0.02em]"
+              className="mt-1 font-display text-2xl font-bold text-[#211D25] tracking-[-0.02em]"
             >
-              {mode === 'signin' ? 'Client Sign In' : 'Create Client Account'}
+              Sign In
             </h2>
           </div>
 
@@ -151,185 +96,46 @@ export function AuthModal({
             type="button"
             onClick={onClose}
             aria-label="Close sign in dialog"
-            className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-[#525252] hover:text-[#000000] hover:bg-[#F5F5F5] transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-[#564D58] hover:text-[#211D25] hover:bg-[#EDE6E9] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-6">
-          {/* Client Portal Preview Note */}
-          <div className="mb-5 flex items-start gap-2.5 p-3.5 rounded-lg bg-[#F5F5F5] border border-[#E5E5E5] text-xs text-[#525252] leading-relaxed">
-            <Info className="w-4 h-4 text-[#000000] shrink-0 mt-0.5" aria-hidden="true" />
+        <div className="p-6 space-y-5">
+          <div className="flex items-start gap-3 p-4 rounded-xl bg-[#EDE6E9] border border-[#DDD5DC] text-xs text-[#564D58] leading-relaxed">
+            <ShieldCheck className="w-4 h-4 text-[#927E91] shrink-0 mt-0.5" aria-hidden="true" />
             <p>
-              Signed-in clients can view their{' '}
-              <span className="font-semibold text-[#000000]">Selected Pack</span>,{' '}
-              <span className="font-semibold text-[#000000]">3-Day Delivery Status</span>,
-              and <span className="font-semibold text-[#000000]">Revision Notes</span>.
+              Sign in with your verified Google account to track your{' '}
+              <span className="font-semibold text-[#211D25]">Selected Pack</span>,
+              submit a{' '}
+              <span className="font-semibold text-[#211D25]">Verified Client Review</span>,
+              or access the protected{' '}
+              <span className="font-semibold text-[#211D25]">Admin Dashboard</span>.
             </p>
           </div>
 
-          <div
-            role="tablist"
-            aria-label="Authentication mode"
-            className="grid grid-cols-2 gap-1 p-1 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg mb-5"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'signin'}
-              onClick={() => switchMode('signin')}
-              className={`py-2 text-sm font-semibold rounded-md transition-colors cursor-pointer ${
-                mode === 'signin'
-                  ? 'bg-[#000000] text-[#FFFFFF]'
-                  : 'text-[#525252] hover:text-[#000000]'
-              }`}
+          {errorMessage && (
+            <div
+              role="alert"
+              className="p-3.5 rounded-lg bg-[#E6DDE5] border border-[#927E91] text-xs font-medium text-[#211D25]"
             >
-              Sign In
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'signup'}
-              onClick={() => switchMode('signup')}
-              className={`py-2 text-sm font-semibold rounded-md transition-colors cursor-pointer ${
-                mode === 'signup'
-                  ? 'bg-[#000000] text-[#FFFFFF]'
-                  : 'text-[#525252] hover:text-[#000000]'
-              }`}
-            >
-              Sign Up
-            </button>
-          </div>
+              {errorMessage}
+            </div>
+          )}
 
           <button
             type="button"
             onClick={handleGoogleSignIn}
-            className="w-full inline-flex items-center justify-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-[#000000] bg-[#FFFFFF] hover:bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg transition-colors cursor-pointer"
+            disabled={submitting}
+            className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 text-sm font-semibold text-[#F6F2F3] bg-[#211D25] hover:bg-[#2B2531] disabled:opacity-60 rounded-lg transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#927E91]"
           >
-            <GoogleMark />
-            <span>Continue with Google</span>
+            <BrandedGoogleMark />
+            <span>{submitting ? 'Signing in...' : 'Continue with Google'}</span>
           </button>
 
-          <div className="my-5 flex items-center gap-3">
-            <div className="h-px flex-1 bg-[#E5E5E5]" />
-            <span className="text-xs text-[#525252]">or with email</span>
-            <div className="h-px flex-1 bg-[#E5E5E5]" />
-          </div>
-
-          <form onSubmit={handleSubmit} noValidate className="space-y-4">
-            {mode === 'signup' && (
-              <div>
-                <label
-                  htmlFor="auth-fullname"
-                  className="block text-sm font-semibold text-[#000000] mb-1.5"
-                >
-                  Full Name
-                </label>
-                <input
-                  id="auth-fullname"
-                  type="text"
-                  value={fullName}
-                  onChange={(e) => {
-                    setFullName(e.target.value);
-                    if (errors.fullName) {
-                      setErrors((prev) => ({ ...prev, fullName: undefined }));
-                    }
-                  }}
-                  placeholder="Enter your name"
-                  aria-invalid={Boolean(errors.fullName)}
-                  className={`w-full px-3.5 py-2.5 text-sm rounded-lg border bg-[#FFFFFF] text-[#000000] placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-[#000000] ${
-                    errors.fullName ? 'border-red-500' : 'border-[#E5E5E5]'
-                  }`}
-                />
-                {errors.fullName && (
-                  <p className="mt-1 text-xs font-medium text-red-600">
-                    {errors.fullName}
-                  </p>
-                )}
-              </div>
-            )}
-
-            <div>
-              <label
-                htmlFor="auth-email"
-                className="block text-sm font-semibold text-[#000000] mb-1.5"
-              >
-                Email
-              </label>
-              <input
-                id="auth-email"
-                type="email"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
-                }}
-                placeholder="you@example.com"
-                aria-invalid={Boolean(errors.email)}
-                className={`w-full px-3.5 py-2.5 text-sm rounded-lg border bg-[#FFFFFF] text-[#000000] placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-[#000000] ${
-                  errors.email ? 'border-red-500' : 'border-[#E5E5E5]'
-                }`}
-              />
-              {errors.email && (
-                <p className="mt-1 text-xs font-medium text-red-600">{errors.email}</p>
-              )}
-            </div>
-
-            <div>
-              <label
-                htmlFor="auth-password"
-                className="block text-sm font-semibold text-[#000000] mb-1.5"
-              >
-                Password
-              </label>
-              <div className="relative">
-                <input
-                  id="auth-password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    if (errors.password) {
-                      setErrors((prev) => ({ ...prev, password: undefined }));
-                    }
-                  }}
-                  placeholder="At least 6 characters"
-                  aria-invalid={Boolean(errors.password)}
-                  className={`w-full px-3.5 py-2.5 pr-11 text-sm rounded-lg border bg-[#FFFFFF] text-[#000000] placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-[#000000] ${
-                    errors.password ? 'border-red-500' : 'border-[#E5E5E5]'
-                  }`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-[#525252] hover:text-[#000000] cursor-pointer"
-                >
-                  {showPassword ? (
-                    <EyeOff className="w-4 h-4" />
-                  ) : (
-                    <Eye className="w-4 h-4" />
-                  )}
-                </button>
-              </div>
-              {errors.password && (
-                <p className="mt-1 text-xs font-medium text-red-600">
-                  {errors.password}
-                </p>
-              )}
-            </div>
-
-            <button
-              type="submit"
-              className="w-full py-3 text-sm font-semibold text-[#FFFFFF] bg-[#000000] hover:bg-[#262626] rounded-lg transition-colors cursor-pointer"
-            >
-              {mode === 'signin' ? 'Sign In' : 'Create Account'}
-            </button>
-          </form>
-
-          <p className="mt-4 text-center text-xs text-[#525252]">
-            Session preview is stored locally in this browser.
+          <p className="text-center text-xs text-[#564D58]">
+            Protected by Firebase Authentication. Only verified client emails can submit reviews.
           </p>
         </div>
       </div>

@@ -1,0 +1,247 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Authenticated client profile storing private account details and latest selected package preference. Contains PII so access is restricted to owner or admin.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching document ID."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Display name of the authenticated user."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Lowercased verified email address."
+        },
+        "provider": {
+          "type": "string",
+          "enum": ["google"],
+          "description": "Authentication provider."
+        },
+        "selectedPack": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Most recently selected website package label."
+        },
+        "deliveryMode": {
+          "type": "string",
+          "enum": ["normal", "urgent"],
+          "description": "Preferred delivery option."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest profile update."
+        }
+      },
+      "required": ["uid", "name", "email", "provider", "selectedPack", "deliveryMode", "createdAt", "updatedAt"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Trusted administrator membership table managed strictly outside client writes.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "VerifiedProject": {
+      "title": "VerifiedProject",
+      "description": "Admin-issued record proving a real customer completed a project with Kolvex Studio and is eligible to submit exactly one review for that projectId.",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique project identifier matching document ID."
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Verified customer name."
+        },
+        "customerEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Lowercased email of the genuine customer eligible to submit a review."
+        },
+        "businessName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100,
+          "description": "Optional business or brand name."
+        },
+        "packageName": {
+          "type": "string",
+          "enum": ["Essential", "Signature", "Bespoke Custom"],
+          "description": "Purchased package tier."
+        },
+        "deliveryMode": {
+          "type": "string",
+          "enum": ["normal", "urgent"],
+          "description": "Confirmed delivery tier."
+        },
+        "reviewSubmitted": {
+          "type": "boolean",
+          "description": "Locks to true atomically when the customer submits their review."
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "projectId",
+        "customerName",
+        "customerEmail",
+        "businessName",
+        "packageName",
+        "deliveryMode",
+        "reviewSubmitted",
+        "createdBy",
+        "createdAt"
+      ]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Customer review tied 1:1 to a VerifiedProject (document ID equals projectId). Contains zero email/PII so approved reviews are safe to display publicly.",
+      "type": "object",
+      "properties": {
+        "reviewId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "businessName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "packageName": {
+          "type": "string",
+          "enum": ["Essential", "Signature", "Bespoke Custom"]
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Star rating from 1 to 5 inclusive."
+        },
+        "feedback": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1200
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"]
+        },
+        "moderatedBy": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "reviewId",
+        "projectId",
+        "authorUid",
+        "customerName",
+        "businessName",
+        "packageName",
+        "rating",
+        "feedback",
+        "status",
+        "moderatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Private client profile records readable and writable only by the owning user or an admin."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Read-only admin registry used for RBAC verification."
+    },
+    "/verifiedProjects/{projectId}": {
+      "schema": { "$ref": "#/entities/VerifiedProject" },
+      "description": "Admin-managed verified customer project records authorizing exactly one genuine review per projectId."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Customer reviews keyed by projectId. Public reads are strictly restricted to status == 'approved'."
+    }
+  }
+}

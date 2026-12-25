@@ -61,7 +61,6 @@ export function ShowcaseSliderSection() {
     setProgressCycle((cycle) => cycle + 1);
   }, [totalSlides]);
 
-  // Keep track in sync when browser tab visibility changes
   useEffect(() => {
     const handleVisibility = () => {
       setIsTabHidden(document.visibilityState === 'hidden');
@@ -70,7 +69,6 @@ export function ShowcaseSliderSection() {
     return () => document.removeEventListener('visibilitychange', handleVisibility);
   }, []);
 
-  // Re-enable smooth CSS transition cleanly on the frame after an invisible snap
   useEffect(() => {
     if (!isTransitioning) {
       const frame = window.requestAnimationFrame(() => {
@@ -81,7 +79,6 @@ export function ShowcaseSliderSection() {
     return undefined;
   }, [isTransitioning]);
 
-  // Safety fallback in case transitionend doesn't fire (e.g., reduced-motion or tab switch)
   useEffect(() => {
     if (trackIndex === totalSlides && isTransitioning) {
       clearResetSafety();
@@ -92,7 +89,6 @@ export function ShowcaseSliderSection() {
     return clearResetSafety;
   }, [trackIndex, totalSlides, isTransitioning, clearResetSafety, snapToStart]);
 
-  // Accurate pause/resume 3-second auto-advance timer synced with the progress bar
   useEffect(() => {
     if (totalSlides <= 1) return undefined;
 
@@ -127,26 +123,25 @@ export function ShowcaseSliderSection() {
     <section
       id="showcase"
       aria-label="Featured showcase gallery"
-      className="bg-[#FFFFFF] py-14 sm:py-18 lg:py-20 border-b border-[#E5E5E5]"
+      className="bg-[#F6F2F3] py-14 sm:py-18 lg:py-20 border-b border-[#DDD5DC]"
     >
       <div className="max-w-5xl mx-auto px-5 sm:px-8">
-        {/* Clean editorial section header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div className="max-w-xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#525252]">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7E6B7D]">
               Craft &amp; Vision
             </p>
-            <h2 className="mt-2.5 font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#000000] leading-[1.1] text-balance">
+            <h2 className="mt-2.5 font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#211D25] leading-[1.1] text-balance">
               Designed for Clarity, Speed, and Growth
             </h2>
           </div>
 
-          <div className="flex items-center justify-start sm:justify-end gap-3 text-sm font-medium text-[#525252] tabular-nums shrink-0">
-            <span className="font-display font-bold text-[#000000] order-1 sm:order-2">
+          <div className="flex items-center justify-start sm:justify-end gap-3 text-sm font-medium text-[#564D58] tabular-nums shrink-0">
+            <span className="font-display font-bold text-[#211D25] order-1 sm:order-2">
               {formatSlideCounter(activeIndex, totalSlides)}
             </span>
             <span
-              className={`inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.1em] text-[#000000] transition-opacity duration-200 order-2 sm:order-1 ${
+              className={`inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.1em] text-[#7E6B7D] transition-opacity duration-200 order-2 sm:order-1 ${
                 isHovered ? 'opacity-100' : 'opacity-0 pointer-events-none'
               }`}
               aria-hidden={!isHovered}
@@ -157,7 +152,6 @@ export function ShowcaseSliderSection() {
           </div>
         </div>
 
-        {/* Continuous infinite auto-scrolling frame */}
         <div
           role="region"
           aria-roledescription="carousel"
@@ -165,10 +159,9 @@ export function ShowcaseSliderSection() {
           aria-live="off"
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
-          className="group relative rounded-2xl border border-[#E5E5E5] bg-[#FFFFFF] overflow-hidden shadow-[0_20px_50px_-24px_rgba(0,0,0,0.12)]"
+          className="group relative rounded-2xl border border-[#DDD5DC] bg-[#FBF9FA] overflow-hidden shadow-[0_24px_56px_-28px_rgba(33,29,37,0.22)]"
         >
-          {/* Image viewport (16:9 uniform ratio prevents layout jump and blank space) */}
-          <div className="relative w-full aspect-[16/9] overflow-hidden bg-[#F5F5F5]">
+          <div className="relative w-full aspect-[16/9] overflow-hidden bg-[#EDE6E9]">
             <div
               onTransitionEnd={handleTrackTransitionEnd}
               className="flex w-full h-full will-change-transform"
@@ -207,11 +200,10 @@ export function ShowcaseSliderSection() {
             </div>
           </div>
 
-          {/* Hairline progress bar synced to 3-second auto-scroll */}
-          <div className="relative w-full h-[2px] bg-[#E5E5E5] overflow-hidden" aria-hidden="true">
+          <div className="relative w-full h-[3px] bg-[#E6DDE5] overflow-hidden" aria-hidden="true">
             <div
               key={progressCycle}
-              className="h-full w-full bg-[#000000] animate-slider-progress"
+              className="h-full w-full bg-[#927E91] animate-slider-progress"
               style={{
                 animationDuration: `${AUTO_SLIDE_MS}ms`,
                 animationPlayState: isPaused ? 'paused' : 'running',
@@ -219,24 +211,22 @@ export function ShowcaseSliderSection() {
             />
           </div>
 
-          {/* Editorial monochrome caption bar underneath (keeps images 100% unobstructed) */}
-          <div className="bg-[#FFFFFF] px-5 sm:px-7 py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-[#FBF9FA] px-5 sm:px-7 py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="min-w-0">
               <p
                 key={`title-${activeSlide.id}`}
-                className="font-display text-base sm:text-lg font-bold tracking-[-0.015em] text-[#000000] leading-snug"
+                className="font-display text-base sm:text-lg font-bold tracking-[-0.015em] text-[#211D25] leading-snug"
               >
                 {activeSlide.title}
               </p>
               <p
                 key={`sub-${activeSlide.id}`}
-                className="mt-0.5 text-sm text-[#525252] leading-snug"
+                className="mt-0.5 text-sm text-[#564D58] leading-snug"
               >
                 {activeSlide.subtitle}
               </p>
             </div>
 
-            {/* Minimal monochrome slide position bars (visual indicator, non-cluttered) */}
             <div
               className="flex items-center gap-2 shrink-0"
               aria-label={`Slide ${activeIndex + 1} of ${totalSlides}`}
@@ -247,8 +237,8 @@ export function ShowcaseSliderSection() {
                   <span
                     key={slide.id}
                     aria-hidden="true"
-                    className={`block h-1 rounded-full transition-all duration-500 ease-out ${
-                      isCurrent ? 'w-8 bg-[#000000]' : 'w-2.5 bg-[#D4D4D4]'
+                    className={`block h-1.5 rounded-full transition-all duration-500 ease-out ${
+                      isCurrent ? 'w-8 bg-[#927E91]' : 'w-2.5 bg-[#DDD5DC]'
                     }`}
                   />
                 );

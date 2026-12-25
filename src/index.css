@@ -4,19 +4,32 @@
   --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 
-  --color-jet: #000000;
-  --color-offblack: #0a0a0a;
-  --color-offwhite: #f5f5f5;
-  --color-body-gray: #525252;
-  --color-hairline: #e5e5e5;
-  --color-whatsapp: #10b981;
-  --color-whatsapp-hover: #059669;
+  /* Final Kolvex Studio Brand Palette */
+  --color-plum: #211d25;
+  --color-plum-deep: #18141c;
+  --color-plum-soft: #2b2531;
+  --color-plum-border: #3a3242;
+
+  --color-pearl: #f6f2f3;
+  --color-pearl-tint: #ede6e9;
+  --color-pearl-surface: #fbf9fa;
+
+  --color-mauve: #927e91;
+  --color-mauve-hover: #7e6b7d;
+  --color-mauve-soft: #e6dde5;
+  --color-mauve-light: #c8b9c7;
+
+  --color-body-gray: #564d58;
+  --color-body-light: #cbc2cb;
+  --color-hairline: #ddd5dc;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     scroll-padding-top: 4.5rem;
+    background-color: #f6f2f3;
+    color: #211d25;
   }
 
   h1,
@@ -32,9 +45,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-.mono-grid-pattern {
-  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+.plum-grid-pattern {
+  background-image: linear-gradient(to right, rgba(246, 242, 243, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(246, 242, 243, 0.045) 1px, transparent 1px);
   background-size: 64px 64px;
 }
 

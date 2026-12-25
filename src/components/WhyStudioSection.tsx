@@ -1,28 +1,28 @@
-import { Clock, ShieldCheck, SlidersHorizontal } from 'lucide-react';
+import { Clock, KeyRound, ShieldCheck } from 'lucide-react';
 import { AGENCY_NAME, WHY_PILLARS, type WhyPillar } from '../data/agencyData';
 
 function renderWhyIcon(iconKey: WhyPillar['iconKey']) {
-  const iconClass = 'w-5 h-5 text-[#FFFFFF]';
+  const iconClass = 'w-5 h-5 text-[#F6F2F3]';
   switch (iconKey) {
     case 'shield':
       return <ShieldCheck className={iconClass} aria-hidden="true" />;
     case 'clock':
       return <Clock className={iconClass} aria-hidden="true" />;
-    case 'sliders':
-      return <SlidersHorizontal className={iconClass} aria-hidden="true" />;
+    case 'key':
+      return <KeyRound className={iconClass} aria-hidden="true" />;
   }
 }
 
 export function WhyStudioSection() {
   return (
-    <section className="bg-[#FFFFFF] py-20 sm:py-24 border-b border-[#E5E5E5]">
+    <section className="bg-[#F6F2F3] text-[#211D25] py-20 sm:py-24 border-b border-[#DDD5DC]">
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
         <div className="max-w-xl mb-12">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#525252]">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7E6B7D]">
             Why {AGENCY_NAME}
           </p>
-          <h2 className="mt-3 font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#000000] leading-[1.1] text-balance">
-            Speed, Craft, and Zero Upfront Risk
+          <h2 className="mt-3 font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#211D25] leading-[1.1] text-balance">
+            Speed, Craft, and Complete Ownership
           </h2>
         </div>
 
@@ -30,15 +30,15 @@ export function WhyStudioSection() {
           {WHY_PILLARS.map((pillar) => (
             <div
               key={pillar.id}
-              className="p-7 rounded-xl bg-[#F5F5F5] border border-[#E5E5E5] flex flex-col"
+              className="p-7 rounded-2xl bg-[#FBF9FA] border border-[#DDD5DC] flex flex-col"
             >
-              <div className="w-11 h-11 rounded-lg bg-[#000000] flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 rounded-lg bg-[#211D25] flex items-center justify-center shrink-0">
                 {renderWhyIcon(pillar.iconKey)}
               </div>
-              <h3 className="mt-5 font-display text-lg font-bold text-[#000000] tracking-[-0.015em]">
+              <h3 className="mt-5 font-display text-lg font-bold text-[#211D25] tracking-[-0.015em]">
                 {pillar.title}
               </h3>
-              <p className="mt-2.5 text-sm text-[#525252] leading-relaxed">
+              <p className="mt-2.5 text-sm text-[#564D58] leading-relaxed">
                 {pillar.description}
               </p>
             </div>

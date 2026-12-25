@@ -38,13 +38,13 @@ export function CopyPhoneButton({
 
   const baseStyles =
     variant === 'dark'
-      ? 'bg-white/[0.08] hover:bg-white/[0.16] text-[#FFFFFF] border border-white/20'
-      : 'bg-[#F5F5F5] hover:bg-[#E5E5E5] text-[#000000] border border-[#E5E5E5]';
+      ? 'bg-[#211D25] hover:bg-[#3A3242] text-[#F6F2F3] border border-[#F6F2F3]/20'
+      : 'bg-[#EDE6E9] hover:bg-[#DDD5DC] text-[#211D25] border border-[#DDD5DC]';
 
   const copiedStyles =
     variant === 'dark'
-      ? 'bg-[#FFFFFF] text-[#000000] border border-[#FFFFFF]'
-      : 'bg-[#000000] text-[#FFFFFF] border border-[#000000]';
+      ? 'bg-[#927E91] text-[#F6F2F3] border border-[#927E91]'
+      : 'bg-[#211D25] text-[#F6F2F3] border border-[#211D25]';
 
   return (
     <button
@@ -52,7 +52,7 @@ export function CopyPhoneButton({
       onClick={handleCopy}
       aria-live="polite"
       aria-label={copied ? 'Phone number copied' : `Copy ${CONTACT_PHONE_DISPLAY}`}
-      className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10B981] ${
+      className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#927E91] ${
         copied ? copiedStyles : baseStyles
       } ${className}`}
     >
